@@ -8,6 +8,6 @@
 mkdir -p /app/ai-toolkit/output
 nohup python3 /app/server.py > /app/server.log 2>&1 &
 cd /app/ai-toolkit
-python run.py /app/mokarate_face_v1.yml > /app/ai-toolkit/output/train.log 2>&1
+python run.py /app/mokarate_face_v2.yml > /app/ai-toolkit/output/train.log 2>&1
 echo "exit=$?" > /app/ai-toolkit/output/TRAINING_DONE
 sleep infinity

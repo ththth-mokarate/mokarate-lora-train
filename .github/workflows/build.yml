@@ -1,12 +1,12 @@
 name: Build Mokarate LoRA train image
-# ai-toolkit LoRA training image for SaladCloud: trains mokarate_face_v1,
+# ai-toolkit LoRA training image for SaladCloud: trains mokarate_face_v2,
 # a face LoRA for the locked f6 face on MOSS-Image-Base (so Kromoss can
-# keep her face). The dataset (21 PNG + 21 captions) and the training
+# keep her face). The dataset (28 PNG + 28 captions) and the training
 # config are baked in; the entrypoint starts a file server (for Salad's
 # /ready probe and for downloading logs/checkpoints) and then runs the
 # training. A plain docker build+push is used; the Verify step asserts
 # every layer is < 10 GB (GHCR limit) and the total is < 35 GB (Salad
-# limit) before the test tag is promoted to :train3. train2 notes: the
+# limit) before the test tag is promoted to :train5. train2 notes: the
 # server now binds dual-stack ("::", IPV6_V6ONLY off) because Salad's
 # gateway routes over IPv6, and startup moved from ENTRYPOINT to CMD
 # (the pattern the working ComfyUI images use). train3 notes: apt now
@@ -15,7 +15,10 @@ name: Build Mokarate LoRA train image
 # pytorch runtime base image. train4 notes: apt now also installs
 # build-essential + ninja-build — Triton JIT-compiles a kernel right
 # after model load and crashed with "Failed to find C compiler" on
-# the runtime base image (no gcc/cc).
+# the runtime base image (no gcc/cc). train5 notes: dataset replaced by
+# lora_dataset_v2 (28 images, f6v4 bust shape, face close-ups + outfit
+# variety added, user-reviewed) and config replaced by
+# mokarate_face_v2.yml (2600 steps, otherwise identical to v1).
 on:
   workflow_dispatch:
 
@@ -32,7 +35,7 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 180
     env:
-      TARGET: ghcr.io/ththth-mokarate/mokarate-lora-train:train4
+      TARGET: ghcr.io/ththth-mokarate/mokarate-lora-train:train5
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
 
@@ -112,16 +115,16 @@ jobs:
           docker run --rm --entrypoint sh "$TEST_TAG" -c '
             set -e
             test -f /app/ai-toolkit/run.py
-            test -f /app/mokarate_face_v1.yml
+            test -f /app/mokarate_face_v2.yml
             test -f /app/server.py
             test -x /app/entrypoint.sh
             png=$(ls /app/dataset/*.png | wc -l); txt=$(ls /app/dataset/*.txt | wc -l)
             echo "dataset: $png png, $txt txt"
-            test "$png" = "21" && test "$txt" = "21"
+            test "$png" = "28" && test "$txt" = "28"
           '
           docker run --rm --entrypoint python3 "$TEST_TAG" -c "import torch; print('torch', torch.__version__, 'cuda', torch.version.cuda)"
 
-      - name: Promote test tag to train4
+      - name: Promote test tag to train5
         run: |
           set -euo pipefail
           EXPECTED=$(crane digest "$TEST_TAG")

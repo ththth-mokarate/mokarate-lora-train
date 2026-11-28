@@ -1,7 +1,22 @@
 ---
+# mokarate_face_v2 — PROPOSED (drafted 2026-11-29, awaiting user approval)
+# Diffs vs mokarate_face_v1.yml (everything not listed here is identical to v1):
+#   - config.name: mokarate_face_v2
+#   - train.steps: 2000 -> 2600 (~93 epochs on 28 images; v1 ran ~95 epochs
+#     on 21 and its face was still not fully converged, so per-image exposure
+#     is matched rather than cut to the ~71 epochs that 2000 steps would give.
+#     All three consultants agreed on scaling up; range suggested 2400-2750.)
+#   - save.max_step_saves_to_keep: 10 -> 12 (at 2600 steps there are 10
+#     interval saves + the final; keep all of them for checkpoint picking)
+#   - sample.prompts: 3 -> 4 (v1's library + cafe prompts kept verbatim for
+#     comparability; train prompt replaced by a close-up portrait prompt and
+#     a one-piece-dress prompt, covering v2's two new data axes in-training)
+# Consultants (2026-11-29): lr 1e-4 and rank/alpha 16 kept (Vercel+Gemini;
+# Cloudflare dissented for rank 32). Resolution [1024] and
+# caption_dropout_rate 0.05 kept (unanimous / majority).
 job: extension
 config:
-  name: "mokarate_face_v1"
+  name: "mokarate_face_v2"
   process:
     - type: 'sd_trainer'
       training_folder: "output"
@@ -15,7 +30,7 @@ config:
       save:
         dtype: float16
         save_every: 250
-        max_step_saves_to_keep: 10
+        max_step_saves_to_keep: 12
       datasets:
         - folder_path: "/app/dataset"
           caption_ext: "txt"
@@ -25,7 +40,7 @@ config:
           resolution: [1024]
       train:
         batch_size: 1
-        steps: 2000
+        steps: 2600
         gradient_accumulation: 1
         train_unet: true
         train_text_encoder: false
@@ -57,7 +72,8 @@ config:
         prompts:
           - "mokarate, a young woman with an enormous bust and a tiny waist, wearing a tight white short-sleeve top, an extremely short black pleated miniskirt and black thigh-high socks, standing in a library aisle, front view, gentle smile"
           - "mokarate, a young woman with an enormous bust and a tiny waist, wearing a tight white short-sleeve top, an extremely short black pleated miniskirt and black thigh-high socks, sitting by the window of a cozy cafe, a cup of hot mocha latte on the table"
-          - "mokarate, a young woman with an enormous bust and a tiny waist, wearing a tight white short-sleeve top, an extremely short black pleated miniskirt and black thigh-high socks, standing inside a commuter train holding a pole"
+          - "mokarate, a young woman with an enormous bust, wearing a tight white short-sleeve top, close-up portrait by a cafe window, face and upper body filling the frame, front view, gentle smile"
+          - "mokarate, a young woman with an enormous bust and a tiny waist, wearing a short cream ribbed-knit one-piece dress and black thigh-high socks, standing in a bright shopping mall atrium, full body"
         neg: ""
         seed: 42
         walk_seed: true
@@ -65,4 +81,4 @@ config:
         sample_steps: 30
 meta:
   name: "[name]"
-  version: '1.0'
+  version: '2.0'

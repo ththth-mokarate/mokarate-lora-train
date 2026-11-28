@@ -9,7 +9,7 @@ WORKDIR /app/ai-toolkit
 RUN pip install --no-cache-dir -r requirements.txt
 
 COPY dataset/ /app/dataset/
-COPY mokarate_face_v1.yml /app/mokarate_face_v1.yml
+COPY mokarate_face_v2.yml /app/mokarate_face_v2.yml
 COPY server.py /app/server.py
 COPY entrypoint.sh /app/entrypoint.sh
 RUN chmod +x /app/entrypoint.sh
